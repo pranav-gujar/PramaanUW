@@ -1,0 +1,59 @@
+{
+  "dataset": {
+    "total_records": 15000,
+    "train_records": 11250,
+    "test_records": 3750,
+    "observed_default_rate_pct": 9.71,
+    "lap_share_pct": 37.8,
+    "senp_share_pct": 57.3
+  },
+  "models": {
+    "production_scorecard": {
+      "name": "Logistic Credit Scorecard (Production)",
+      "roc_auc": 0.9472,
+      "pr_auc": 0.7621,
+      "ks_statistic": 0.7779,
+      "gini": 0.8945,
+      "brier_score": 0.0428,
+      "ks_threshold": 0.1116
+    },
+    "challenger_monotonic_histgb": {
+      "name": "Monotonic HistGBM (Challenger)",
+      "roc_auc": 0.9444,
+      "pr_auc": 0.7468,
+      "ks_statistic": 0.7643,
+      "gini": 0.8888,
+      "brier_score": 0.0443,
+      "ks_threshold": 0.0961
+    },
+    "baseline_random_forest": {
+      "name": "Random Forest (Baseline)",
+      "roc_auc": 0.9427,
+      "pr_auc": 0.7264,
+      "ks_statistic": 0.7536,
+      "gini": 0.8854,
+      "brier_score": 0.0471,
+      "ks_threshold": 0.1296
+    }
+  },
+  "fairness_audit": {
+    "protected_attribute_excluded": "gender_audit (excluded from model training & inference)",
+    "female_approval_rate_pct": 80.41,
+    "male_approval_rate_pct": 77.03,
+    "disparate_impact_ratio": 0.9579,
+    "passes_80pct_rule": true
+  },
+  "stp_simulation": {
+    "auto_approve_pct": 72.3,
+    "auto_reject_pct": 17.0,
+    "total_humanless_stp_pct": 89.3,
+    "smart_refer_pct": 10.7
+  },
+  "scorecard_scaling": {
+    "base_score": 740,
+    "pdo": 30,
+    "base_odds": 50.0,
+    "min_score": 300,
+    "max_score": 900
+  }
+}

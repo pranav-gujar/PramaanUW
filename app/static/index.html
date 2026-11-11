@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PramaanUW | Autonomous NHB-Compliant Mortgage Underwriting Engine</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #131d31;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.75rem; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--accent);
+    }
+    .btn {
+      cursor: pointer; border: none; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+      padding: 8px 14px; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .layout {
+      display: grid; grid-template-columns: 390px 1fr; gap: 18px;
+      max-width: 1580px; margin: 0 auto; padding: 18px 22px 40px;
+    }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .card-title {
+      font-size: 0.86rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .scenario-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .scenario-btn {
+      text-align: left; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .scenario-btn:hover, .scenario-btn.active {
+      border-color: var(--accent); background: rgba(56, 189, 248, 0.08);
+    }
+    .scenario-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .scenario-title { font-size: 0.83rem; font-weight: 700; }
+    .scenario-sub { font-size: 0.73rem; color: var(--muted); }
+    .badge {
+      font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-red { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-blue { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select {
+      background: #090f1d; border: 1px solid var(--border); color: var(--text);
+      border-radius: 7px; padding: 7px 9px; font-size: 0.82rem; width: 100%;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 9px; background: #090f1d; border: 1px solid var(--border); border-radius: 7px;
+      font-size: 0.77rem;
+    }
+
+    .dag-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 900px) { .dag-strip { grid-template-columns: repeat(2, 1fr); } }
+    .stage-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+      position: relative; transition: all 0.2s ease;
+    }
+    .stage-box.COMPLETED { border-left: 3px solid var(--green); }
+    .stage-box.FLAGGED { border-left: 3px solid var(--amber); }
+    .stage-box.BLOCKED { border-left: 3px solid var(--red); }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; }
+    .stage-name { font-size: 0.79rem; font-weight: 700; margin-bottom: 2px; }
+    .stage-sum { font-size: 0.71rem; color: #cbd5e1; }
+
+    .hero-decision {
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
+      display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border);
+    }
+    .hero-APPROVE { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,22,38,0.96)); border-color: rgba(16,185,129,0.45); }
+    .hero-REFER { background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(14,22,38,0.96)); border-color: rgba(245,158,11,0.45); }
+    .hero-REJECT { background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(14,22,38,0.96)); border-color: rgba(239,68,68,0.45); }
+
+    .hero-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .outcome-text { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.5px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: rgba(7, 11, 20, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.12rem; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 0.7rem; color: #cbd5e1; margin-top: 1px; }
+
+    .reasons-box {
+      background: rgba(7, 11, 20, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    .reasons-box ul { margin-left: 18px; margin-top: 4px; }
+    .reasons-box li { margin-bottom: 3px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #061224; border-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .bar-row { display: grid; grid-template-columns: 230px 1fr 78px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.79rem; }
+    @media (max-width: 680px) { .bar-row { grid-template-columns: 1fr; gap: 4px; } }
+    .bar-track { height: 12px; background: #090f1d; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill-pos { height: 100%; background: linear-gradient(90deg, #059669, #34d399); border-radius: 6px; }
+    .bar-fill-neg { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); border-radius: 6px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .split-2 { grid-template-columns: 1fr; } }
+
+    .kfs-box {
+      background: #0a1222; border: 1px solid #2b3f66; border-radius: 12px; padding: 16px;
+    }
+    .notice-box {
+      background: #09101e; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.82rem; margin-top: 10px;
+    }
+    pre.code-json {
+      background: #060a12; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-size: 0.74rem; color: #93c5fd; overflow-x: auto; max-height: 360px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px);
+      display: none; place-items: center; z-index: 90; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 1040px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .chart-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">P</div>
+      <div>
+        <h1>PramaanUW <span style="font-weight:500;color:var(--accent);font-size:0.85rem;">v1.0</span></h1>
+        <p>Humanless, NHB/RBI-Compliant Mortgage Underwriting Engine (Home Loans & LAP)</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="model-badge" class="pill">Loading model validation...</span>
+      <button class="btn btn-outline" onclick="openGovModal()">Model & Fairness Audit</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Presets + Inputs -->
+    <section style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Realistic Indian Personas</span>
+          <span style="font-size:0.7rem;color:var(--muted);text-transform:none;">Click to simulate</span>
+        </div>
+        <div id="scenario-list" class="scenario-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Application & Live Overrides</span>
+          <span style="font-size:0.7rem;color:var(--muted);text-transform:none;">Interactive stress test</span>
+        </div>
+        <form id="uw-form" class="form-grid" onsubmit="event.preventDefault(); runUnderwriting();">
+          <div class="field full">
+            <label>Applicant Name</label>
+            <input id="applicant_name" type="text" required />
+          </div>
+          <div class="field">
+            <label>Loan Product</label>
+            <select id="loan_product">
+              <option value="HOME_LOAN">Home Loan (HL)</option>
+              <option value="LAP">Loan Against Property (LAP)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Segment</label>
+            <select id="employment_type">
+              <option value="SALARIED">Salaried</option>
+              <option value="SELF_EMPLOYED_SENP">Self-Employed (SENP)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Property Type</label>
+            <select id="property_type">
+              <option value="RESIDENTIAL_FLAT">Residential Flat</option>
+              <option value="INDEPENDENT_HOUSE">Independent House</option>
+              <option value="COMMERCIAL_SHOP">Commercial Shop</option>
+              <option value="MIXED_USE">Mixed-Use</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>City Tier</label>
+            <select id="city_tier">
+              <option value="TIER_1">Tier-1 Metro</option>
+              <option value="TIER_2">Tier-2 City</option>
+              <option value="TIER_3">Tier-3 / Semi-Urban</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Requested Loan (INR)</label>
+            <input id="requested_loan_amount" type="number" step="50000" />
+          </div>
+          <div class="field">
+            <label>Tenure (Months)</label>
+            <input id="requested_tenure_months" type="number" step="12" min="12" max="360" />
+          </div>
+          <div class="field">
+            <label>Declared Monthly Income</label>
+            <input id="declared_monthly_income" type="number" step="2000" />
+          </div>
+          <div class="field">
+            <label>AA Verified Monthly Inflow</label>
+            <input id="aa_monthly_credit_override" type="number" step="2000" />
+          </div>
+          <div class="field">
+            <label>Existing Monthly EMIs</label>
+            <input id="existing_monthly_emis" type="number" step="1000" />
+          </div>
+          <div class="field">
+            <label>CIBIL Score (300-900)</label>
+            <input id="cibil_score_override" type="number" min="300" max="900" />
+          </div>
+          <div class="field">
+            <label>Declared Property Value</label>
+            <input id="declared_property_value" type="number" step="100000" />
+          </div>
+          <div class="field">
+            <label>AVM Estimated Value</label>
+            <input id="avm_value_override" type="number" step="100000" />
+          </div>
+          <div class="field">
+            <label>AA EMI Bounces (12M)</label>
+            <input id="aa_emi_bounces_override" type="number" min="0" max="15" />
+          </div>
+          <div class="field">
+            <label>Cash Deposit Share (0-1)</label>
+            <input id="aa_cash_deposit_ratio_override" type="number" step="0.02" min="0" max="1" />
+          </div>
+
+          <div class="field full">
+            <div class="toggle-row">
+              <span>CERSAI Prior Lien / Encumbrance Found</span>
+              <input id="cersai_prior_lien_override" type="checkbox" style="width:auto;" />
+            </div>
+          </div>
+          <div class="field full">
+            <div class="toggle-row">
+              <span>Fraud-Ring Device / DSA Collision</span>
+              <input id="duplicate_device_flag_override" type="checkbox" style="width:auto;" />
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>PDF Forensics Mode (Built-in Samples or Upload PDF)</label>
+            <select id="sample_pdf_mode">
+              <option value="CLEAN">Use Clean Core-Banking Sample PDF</option>
+              <option value="TAMPERED">Use Tampered (iLovePDF/Photoshop) Sample PDF</option>
+              <option value="NONE">Direct ReBIT AA Stream Only (No PDF)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Or Upload Custom Bank Statement PDF (Optional)</label>
+            <input id="pdf_upload" type="file" accept=".pdf" />
+            <div style="display:flex;gap:10px;margin-top:4px;font-size:0.71rem;">
+              <a href="/api/sample-pdf/clean" style="color:var(--accent);">Download Clean PDF</a>
+              <a href="/api/sample-pdf/tampered" style="color:#f87171;">Download Tampered PDF</a>
+            </div>
+          </div>
+
+          <div class="field full" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">
+              Execute 8-Stage Humanless Underwriting
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: 8-Stage Pipeline + Results -->
+    <section style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-title">
+          <span>End-to-End Autonomous Execution DAG</span>
+          <span id="latency-pill" class="badge b-blue">-- ms</span>
+        </div>
+        <div id="dag-strip" class="dag-strip"></div>
+
+        <div id="hero-decision" class="hero-decision hero-APPROVE">
+          <div class="hero-header">
+            <div>
+              <div style="font-size:0.74rem;color:var(--muted);" id="hero-app-id">Application --</div>
+              <div class="outcome-text" id="hero-outcome">READY</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="hero-stp" class="badge b-blue">--</span>
+              <span id="hero-band" class="badge b-green">--</span>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Sanctioned Amount</div>
+              <div class="kpi-val" id="kpi-sanctioned">--</div>
+              <div class="kpi-sub" id="kpi-tenure">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Risk Score / PD</div>
+              <div class="kpi-val" id="kpi-score">--</div>
+              <div class="kpi-sub" id="kpi-pd">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Risk-Based ROI</div>
+              <div class="kpi-val" id="kpi-roi">--</div>
+              <div class="kpi-sub" id="kpi-emi">--</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">LTV / FOIR Ratios</div>
+              <div class="kpi-val" id="kpi-ltv-foir">--</div>
+              <div class="kpi-sub" id="kpi-dscr">--</div>
+            </div>
+          </div>
+          <div class="reasons-box">
+            <strong style="color:var(--accent);font-size:0.75rem;text-transform:uppercase;">Decision Rationale & Exception Trace</strong>
+            <ul id="hero-reasons"></ul>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('tab-explain', this)">Explainability & Scorecard</button>
+          <button class="tab-btn" onclick="switchTab('tab-policy', this)">NHB Policy & AA Cashflow</button>
+          <button class="tab-btn" onclick="switchTab('tab-fraud', this)">Fraud, PDF Forensics & Property</button>
+          <button class="tab-btn" onclick="switchTab('tab-kfs', this)">RBI KFS & Fair Practices</button>
+          <button class="tab-btn" onclick="switchTab('tab-audit', this)">Immutable Audit & Connectors</button>
+        </div>
+
+        <div id="tab-explain" class="tab-pane active"></div>
+        <div id="tab-policy" class="tab-pane"></div>
+        <div id="tab-fraud" class="tab-pane"></div>
+        <div id="tab-kfs" class="tab-pane"></div>
+        <div id="tab-audit" class="tab-pane"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Model Governance & Fairness Modal -->
+  <div id="gov-modal" class="modal-backdrop" onclick="if(event.target===this) closeGovModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:1.1rem;">Offline Model Validation, Calibration & Fair Lending Audit</h2>
+          <p style="font-size:0.8rem;color:var(--muted);">Held-out evaluation (n=3,750) across Home Loans & LAP (Salaried + SENP)</p>
+        </div>
+        <button class="btn btn-outline" onclick="closeGovModal()">Close</button>
+      </div>
+      <div id="gov-metrics-summary" class="kpi-grid" style="margin-bottom:14px;"></div>
+      <div class="split-2">
+        <div>
+          <strong style="font-size:0.82rem;">ROC-AUC & Kolmogorov-Smirnov (KS) Separation</strong>
+          <img class="chart-img" src="/artifacts/roc_ks_curves.png" alt="ROC and KS Curves" />
+        </div>
+        <div>
+          <strong style="font-size:0.82rem;">PD Calibration & Disparate Impact Fairness Audit</strong>
+          <img class="chart-img" src="/artifacts/calibration_fairness.png" alt="Calibration and Fairness" />
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <strong style="font-size:0.82rem;">Scorecard Standardized Log-Odds Weights</strong>
+        <img class="chart-img" src="/artifacts/feature_weights.png" alt="Scorecard Weights" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let SCENARIOS = [];
+    let CURRENT_PAYLOAD = null;
+    let LAST_RESPONSE = null;
+
+    const fmtINR = (v) => "INR " + Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+
+    async function init() {
+      try {
+        const mRes = await fetch("/api/metrics");
+        if (mRes.ok) {
+          const m = await mRes.json();
+          const sc = m.models.production_scorecard;
+          const fa = m.fairness_audit;
+          document.getElementById("model-badge").textContent =
+            `AUC ${sc.roc_auc.toFixed(3)} | KS ${(sc.ks_statistic * 100).toFixed(1)}% | Fairness DI ${fa.disparate_impact_ratio.toFixed(3)}`;
+          renderGovModalSummary(m);
+        }
+      } catch (e) {}
+
+      const sRes = await fetch("/api/scenarios");
+      const sData = await sRes.json();
+      SCENARIOS = sData.scenarios || [];
+      renderScenarioButtons();
+      if (SCENARIOS.length > 0) {
+        selectScenario(SCENARIOS[0].key);
+      }
+    }
+
+    function renderScenarioButtons() {
+      const wrap = document.getElementById("scenario-list");
+      wrap.innerHTML = "";
+      SCENARIOS.forEach((sc, idx) => {
+        const bClass = sc.badge.includes("APPROVE") ? "b-green" : (sc.badge.includes("REFER") ? "b-amber" : "b-red");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-btn" + (idx === 0 ? " active" : "");
+        btn.dataset.key = sc.key;
+        btn.innerHTML = `
+          <div class="scenario-top">
+            <span class="scenario-title">${sc.title}</span>
+            <span class="badge ${bClass}">${sc.badge}</span>
+          </div>
+          <div class="scenario-sub">${sc.subtitle}</div>
+        `;
+        btn.onclick = () => selectScenario(sc.key);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectScenario(key) {
+      const sc = SCENARIOS.find(s => s.key === key);
+      if (!sc) return;
+      document.querySelectorAll(".scenario-btn").forEach(el => {
+        el.classList.toggle("active", el.dataset.key === key);
+      });
+      CURRENT_PAYLOAD = JSON.parse(JSON.stringify(sc.payload));
+      fillForm(CURRENT_PAYLOAD);
+      document.getElementById("pdf_upload").value = "";
+      runUnderwriting();
+    }
+
+    function fillForm(p) {
+      const ids = [
+        "applicant_name", "loan_product", "employment_type", "property_type", "city_tier",
+        "requested_loan_amount", "requested_tenure_months", "declared_monthly_income",
+        "aa_monthly_credit_override", "existing_monthly_emis", "cibil_score_override",
+        "declared_property_value", "avm_value_override", "aa_emi_bounces_override",
+        "aa_cash_deposit_ratio_override", "sample_pdf_mode"
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && p[id] !== undefined && p[id] !== null) el.value = p[id];
+      });
+      document.getElementById("cersai_prior_lien_override").checked = !!p.cersai_prior_lien_override;
+      document.getElementById("duplicate_device_flag_override").checked = !!p.duplicate_device_flag_override;
+    }
+
+    function readPayloadFromForm() {
+      const p = JSON.parse(JSON.stringify(CURRENT_PAYLOAD || {}));
+      p.applicant_name = document.getElementById("applicant_name").value;
+      p.loan_product = document.getElementById("loan_product").value;
+      p.employment_type = document.getElementById("employment_type").value;
+      p.property_type = document.getElementById("property_type").value;
+      p.city_tier = document.getElementById("city_tier").value;
+      p.requested_loan_amount = Number(document.getElementById("requested_loan_amount").value);
+      p.requested_tenure_months = Number(document.getElementById("requested_tenure_months").value);
+      p.declared_monthly_income = Number(document.getElementById("declared_monthly_income").value);
+      p.aa_monthly_credit_override = Number(document.getElementById("aa_monthly_credit_override").value);
+      p.existing_monthly_emis = Number(document.getElementById("existing_monthly_emis").value);
+      p.cibil_score_override = Number(document.getElementById("cibil_score_override").value);
+      p.declared_property_value = Number(document.getElementById("declared_property_value").value);
+      p.avm_value_override = Number(document.getElementById("avm_value_override").value);
+      p.aa_emi_bounces_override = Number(document.getElementById("aa_emi_bounces_override").value);
+      p.aa_cash_deposit_ratio_override = Number(document.getElementById("aa_cash_deposit_ratio_override").value);
+      p.cersai_prior_lien_override = document.getElementById("cersai_prior_lien_override").checked;
+      p.duplicate_device_flag_override = document.getElementById("duplicate_device_flag_override").checked;
+      p.sample_pdf_mode = document.getElementById("sample_pdf_mode").value;
+      return p;
+    }
+
+    async function runUnderwriting() {
+      const payload = readPayloadFromForm();
+      const fileInput = document.getElementById("pdf_upload");
+      let res;
+      if (fileInput.files && fileInput.files.length > 0) {
+        const fd = new FormData();
+        fd.append("application_json", JSON.stringify(payload));
+        fd.append("statement_pdf", fileInput.files[0]);
+        res = await fetch("/api/underwrite-with-pdf", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/underwrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
+      if (!res.ok) {
+        const err = await res.text();
+        alert("Validation error: " + err);
+        return;
+      }
+      const data = await res.json();
+      LAST_RESPONSE = data;
+      renderResponse(data);
+    }
+
+    function renderResponse(d) {
+      document.getElementById("latency-pill").textContent = `Total Execution: ${d.total_latency_ms} ms`;
+
+      // 8-stage DAG
+      const dag = document.getElementById("dag-strip");
+      dag.innerHTML = d.stage_timings.map(s => `
+        <div class="stage-box ${s.status}">
+          <div class="stage-top">
+            <span>Stage ${s.stage_number}</span>
+            <span>${s.latency_ms} ms</span>
+          </div>
+          <div class="stage-name">${s.stage_name}</div>
+          <div class="stage-sum">${s.summary}</div>
+        </div>
+      `).join("");
+
+      // Hero Banner
+      const hero = document.getElementById("hero-decision");
+      hero.className = "hero-decision hero-" + d.decision;
+      document.getElementById("hero-app-id").textContent =
+        `${d.application_id} | ${d.audit_record.audit_id} | ${d.audit_record.policy_version}`;
+      const outcomeEl = document.getElementById("hero-outcome");
+      outcomeEl.textContent = `DECISION: ${d.decision}`;
+      outcomeEl.style.color = d.decision === "APPROVE" ? "#34d399" : (d.decision === "REFER" ? "#fbbf24" : "#f87171");
+
+      document.getElementById("hero-stp").textContent =
+        d.stp_mode === "HUMANLESS_STP" ? "HUMANLESS STP" : "SMART REFER (EXCEPTION PACKET)";
+      const bandEl = document.getElementById("hero-band");
+      bandEl.textContent = `Risk Band ${d.risk_score.risk_band}`;
+      bandEl.className = "badge " + (["A", "B"].includes(d.risk_score.risk_band) ? "b-green" : (d.risk_score.risk_band === "C" ? "b-amber" : "b-red"));
+
+      document.getElementById("kpi-sanctioned").textContent = d.decision === "REJECT" ? "INR 0" : fmtINR(d.sanctioned_loan_amount);
+      document.getElementById("kpi-tenure").textContent = `Tenure: ${d.recommended_tenure_months} mo | Age@Mat: ${d.policy.age_at_maturity}y`;
+      document.getElementById("kpi-score").textContent = `${d.risk_score.score} / 900`;
+      document.getElementById("kpi-pd").textContent = `Calibrated PD: ${(d.risk_score.probability_of_default * 100).toFixed(2)}%`;
+      document.getElementById("kpi-roi").textContent = `${d.recommended_roi_pct}% p.a.`;
+      document.getElementById("kpi-emi").textContent = d.estimated_emi > 0 ? `EMI: ${fmtINR(d.estimated_emi)}/mo` : "No Disbursal";
+      document.getElementById("kpi-ltv-foir").textContent = `${(d.policy.computed_ltv * 100).toFixed(1)}% / ${(d.policy.computed_foir * 100).toFixed(1)}%`;
+      document.getElementById("kpi-dscr").textContent = d.policy.dscr ? `SENP DSCR: ${d.policy.dscr}x` : `LTV Cap: ${(d.policy.applicable_ltv_cap * 100).toFixed(0)}%`;
+
+      document.getElementById("hero-reasons").innerHTML =
+        d.primary_reasons.map(r => `<li>${r}</li>`).join("");
+
+      renderExplainTab(d);
+      renderPolicyTab(d);
+      renderFraudTab(d);
+      renderKfsTab(d);
+      renderAuditTab(d);
+    }
+
+    function renderExplainTab(d) {
+      const r = d.risk_score;
+      const maxPts = Math.max(20, ...r.feature_contributions.map(c => Math.abs(c.points_impact)));
+      const bars = r.feature_contributions.slice(0, 10).map(c => {
+        const w = Math.min(100, (Math.abs(c.points_impact) / maxPts) * 100);
+        const isPos = c.points_impact >= 0;
+        return `
+          <div class="bar-row">
+            <div><strong>${c.label}</strong><br><span style="color:var(--muted);font-size:0.71rem;">Observed: ${c.raw_value}</span></div>
+            <div class="bar-track"><div class="${isPos ? "bar-fill-pos" : "bar-fill-neg"}" style="width:${w}%"></div></div>
+            <div style="text-align:right;font-weight:700;color:${isPos ? "#34d399" : "#f87171"};">${isPos ? "+" : ""}${c.points_impact.toFixed(1)} pts</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("tab-explain").innerHTML = `
+        <div class="split-2">
+          <div>
+            <h3 style="font-size:0.9rem;margin-bottom:10px;color:var(--accent);">Exact Scorecard Point Attribution (Base 740, PDO=30)</h3>
+            ${bars}
+          </div>
+          <div>
+            <h3 style="font-size:0.9rem;margin-bottom:10px;color:var(--accent);">Dual-Model Governance Check</h3>
+            <div class="notice-box" style="margin-top:0;">
+              <div><strong>Production Model:</strong> ${r.model_version} -> PD ${(r.probability_of_default * 100).toFixed(2)}% (Score ${r.score})</div>
+              <div style="margin-top:6px;"><strong>Monotonic HistGBM Challenger:</strong> PD ${(r.challenger_pd * 100).toFixed(2)}%
+                <span class="badge ${r.challenger_agreement ? "b-green" : "b-amber"}" style="margin-left:6px;">
+                  ${r.challenger_agreement ? "CONVERGED" : "DIVERGENCE -> REFER"}
+                </span>
+              </div>
+            </div>
+            <div class="notice-box">
+              <strong style="color:#34d399;">Top Favorable Drivers</strong>
+              <ul style="margin-left:18px;margin-top:4px;">${(r.top_positive_drivers.length ? r.top_positive_drivers : ["None"]).map(x => `<li>${x}</li>`).join("")}</ul>
+              <strong style="color:#f87171;display:block;margin-top:8px;">Top Adverse Drivers</strong>
+              <ul style="margin-left:18px;margin-top:4px;">${(r.top_adverse_drivers.length ? r.top_adverse_drivers : ["No significant adverse risk drivers"]).map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPolicyTab(d) {
+      const p = d.policy;
+      const aa = d.aa_cashflow;
+      const rows = p.rules.map(r => {
+        const cls = r.status === "PASS" ? "b-green" : (r.status === "WARN" ? "b-amber" : "b-red");
+        return `<tr>
+          <td><strong>${r.rule_id}</strong><br><span style="font-size:0.68rem;color:var(--muted);">${r.category}</span></td>
+          <td>${r.description}</td>
+          <td><strong>${r.measured_value}</strong></td>
+          <td>${r.threshold}</td>
+          <td><span class="badge ${cls}">${r.status}</span></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("tab-policy").innerHTML = `
+        <table>
+          <thead><tr><th>Rule ID</th><th>NHB / Policy Check</th><th>Measured</th><th>Threshold</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="split-2" style="margin-top:14px;">
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">Loan Capacity Breakdown</strong>
+            <div style="margin-top:6px;">Max Loan by RBI LTV Cap (${(p.applicable_ltv_cap * 100).toFixed(0)}%): <strong>${fmtINR(p.max_loan_by_ltv)}</strong></div>
+            <div>Max Loan by Income FOIR (${(p.applicable_foir_cap * 100).toFixed(0)}%): <strong>${fmtINR(p.max_loan_by_income)}</strong></div>
+            <div>Binding Eligible Cap: <strong style="color:#34d399;">${fmtINR(p.recommended_max_loan)}</strong></div>
+          </div>
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">Account Aggregator (ReBIT FI) Cash-Flow Summary</strong>
+            <div style="margin-top:6px;">Avg Monthly Inflow: <strong>${fmtINR(aa.avg_monthly_inflow)}</strong> | Surplus: <strong>${fmtINR(aa.avg_monthly_surplus)}</strong></div>
+            <div>Avg Bank Balance (ABB): <strong>${fmtINR(aa.average_bank_balance)}</strong> | Bounces (12M): <strong>${aa.emi_bounce_count_12m}</strong></div>
+            <div>Digital UPI/GST Share: <strong>${(aa.upi_gst_digital_share * 100).toFixed(1)}%</strong> | Volatility CV: <strong>${aa.income_volatility_cv}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFraudTab(d) {
+      const f = d.fraud_aml;
+      const pr = d.property_assessment;
+      const sigRows = f.signals.map(s => {
+        const cls = s.severity === "CLEAR" ? "b-green" : (s.severity === "CRITICAL" ? "b-red" : "b-amber");
+        return `<tr>
+          <td><strong>${s.check_id}</strong></td>
+          <td>${s.check_name}</td>
+          <td><span class="badge ${cls}">${s.severity}</span></td>
+          <td>${s.detail}</td>
+        </tr>`;
+      }).join("");
+
+      const pdfMeta = f.pdf_metadata_findings || {};
+      document.getElementById("tab-fraud").innerHTML = `
+        <table>
+          <thead><tr><th>Check</th><th>Verification Layer</th><th>Status</th><th>Forensic Detail</th></tr></thead>
+          <tbody>${sigRows}</tbody>
+        </table>
+        <div class="split-2" style="margin-top:14px;">
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">PyMuPDF Binary Document Forensics</strong>
+            <div style="margin-top:6px;">File: <strong>${pdfMeta.filename || "AA Stream"}</strong> | Tamper Flag: <strong style="color:${f.document_tamper_detected ? "#f87171" : "#34d399"};">${f.document_tamper_detected ? "TAMPER DETECTED" : "CLEAN"}</strong></div>
+            <div>Producer: <strong>${pdfMeta.producer || "ReBIT Signed JSON"}</strong> | Creator: <strong>${pdfMeta.creator || "N/A"}</strong></div>
+            <div>Created: ${pdfMeta.creation_date || "N/A"} | Modified: ${pdfMeta.mod_date || "N/A"}</div>
+          </div>
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">Collateral Property & Legal Assessment</strong>
+            <div style="margin-top:6px;">Declared: <strong>${fmtINR(pr.declared_property_value)}</strong> | Digital AVM: <strong>${fmtINR(pr.avm_estimated_value)}</strong> (${(pr.avm_confidence * 100).toFixed(0)}% conf)</div>
+            <div>Conservative Assessed Value (after ${pr.collateral_haircut_pct}% haircut): <strong style="color:#34d399;">${fmtINR(pr.conservative_assessed_value)}</strong></div>
+            <div>CERSAI Lien: <strong>${pr.cersai_encumbrance_clear ? "CLEAR" : "ENCUMBERED"}</strong> | RERA: <strong>${pr.rera_verified ? "VERIFIED" : "UNVERIFIED"}</strong> | Title: <strong>${pr.legal_title_status}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKfsTab(d) {
+      const c = d.compliance;
+      let kfsHtml = `<div class="notice-box"><em>No Key Fact Statement generated because outcome is ${d.decision}. Fair Practices Code notice issued below.</em></div>`;
+      if (c.kfs) {
+        const k = c.kfs;
+        kfsHtml = `
+          <div class="kfs-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:0.98rem;color:#34d399;">RBI Key Fact Statement (KFS) — ${k.kfs_reference_id}</h3>
+                <div style="font-size:0.74rem;color:var(--muted);">${k.lender_name} | ${k.loan_product}</div>
+              </div>
+              <button class="btn btn-outline" onclick="downloadKfsTxt()">Download KFS</button>
+            </div>
+            <table>
+              <tbody>
+                <tr><td>Sanctioned Principal</td><td><strong>${fmtINR(k.sanctioned_amount_inr)}</strong></td><td>Interest Rate (Floating)</td><td><strong>${k.interest_rate_pa_pct}% p.a.</strong></td></tr>
+                <tr><td>Upfront Processing + Legal Fee</td><td><strong>${fmtINR(k.total_upfront_charges_inr)}</strong></td><td>Effective APR (IRR-Computed)</td><td><strong style="color:#38bdf8;">${k.effective_apr_pct}% p.a.</strong></td></tr>
+                <tr><td>Net Disbursed Amount</td><td><strong>${fmtINR(k.net_disbursed_amount_inr)}</strong></td><td>Monthly EMI (${k.tenure_months} mo)</td><td><strong>${fmtINR(k.monthly_emi_inr)}</strong></td></tr>
+                <tr><td>Total Interest Payable</td><td><strong>${fmtINR(k.total_interest_payable_inr)}</strong></td><td>Cooling-Off / Look-up Period</td><td><strong>${k.cooling_off_period_days} Days (Penalty-Free Exit)</strong></td></tr>
+              </tbody>
+            </table>
+            <div style="font-size:0.74rem;color:#cbd5e1;margin-top:8px;"><strong>Penal Disclosure:</strong> ${k.penal_charges_disclosure}</div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;"><strong>Grievance Officer:</strong> ${k.grievance_officer_contact}</div>
+          </div>
+        `;
+      }
+      document.getElementById("tab-kfs").innerHTML = `
+        ${kfsHtml}
+        <div class="split-2" style="margin-top:12px;">
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">Fair Practices Code Notice (English)</strong>
+            <p style="margin-top:6px;">${c.borrower_decision_notice}</p>
+          </div>
+          <div class="notice-box" style="margin-top:0;">
+            <strong style="color:var(--accent);">Fair Practices Code Notice (Vernacular — Hindi)</strong>
+            <p style="margin-top:6px;">${c.borrower_decision_notice_hi}</p>
+          </div>
+        </div>
+        <div class="notice-box">
+          <strong style="color:var(--accent);">Compliance-by-Design Gates Executed</strong>
+          <ul style="margin-left:18px;margin-top:4px;">${c.checks.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+      `;
+    }
+
+    function renderAuditTab(d) {
+      const connRows = d.connectors.map(c => `
+        <tr>
+          <td><strong>${c.source_name}</strong><br><span style="font-size:0.7rem;color:var(--muted);">${c.standard}</span></td>
+          <td>${c.latency_ms} ms</td>
+          <td><span class="badge ${c.status === "VERIFIED" ? "b-green" : (c.status === "WARNING" ? "b-amber" : "b-red")}">${c.status}</span></td>
+          <td style="font-family:monospace;font-size:0.7rem;">${c.payload_hash.slice(0, 22)}...</td>
+          <td>${c.summary}</td>
+        </tr>
+      `).join("");
+      document.getElementById("tab-audit").innerHTML = `
+        <table style="margin-bottom:14px;">
+          <thead><tr><th>External Source</th><th>Latency</th><th>Status</th><th>Payload SHA-256</th><th>Summary</th></tr></thead>
+          <tbody>${connRows}</tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:0.84rem;color:var(--accent);">Immutable Hash-Chained Audit Trail Record</strong>
+          <button class="btn btn-outline" onclick="downloadAuditJson()">Download Audit JSON</button>
+        </div>
+        <pre class="code-json">${JSON.stringify(d.audit_record, null, 2)}</pre>
+      `;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function renderGovModalSummary(m) {
+      const sc = m.models.production_scorecard;
+      const ch = m.models.challenger_monotonic_histgb;
+      const fa = m.fairness_audit;
+      const stp = m.stp_simulation;
+      document.getElementById("gov-metrics-summary").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Scorecard ROC-AUC / KS</div><div class="kpi-val">${sc.roc_auc.toFixed(3)} / ${(sc.ks_statistic*100).toFixed(1)}%</div><div class="kpi-sub">Gini: ${sc.gini.toFixed(3)} | Brier: ${sc.brier_score}</div></div>
+        <div class="kpi"><div class="kpi-label">Monotonic HistGBM</div><div class="kpi-val">${ch.roc_auc.toFixed(3)} / ${(ch.ks_statistic*100).toFixed(1)}%</div><div class="kpi-sub">Challenger Benchmark</div></div>
+        <div class="kpi"><div class="kpi-label">Disparate Impact Ratio</div><div class="kpi-val" style="color:#34d399;">${fa.disparate_impact_ratio.toFixed(3)}</div><div class="kpi-sub">F: ${fa.female_approval_rate_pct}% vs M: ${fa.male_approval_rate_pct}%</div></div>
+        <div class="kpi"><div class="kpi-label">Humanless STP Rate</div><div class="kpi-val" style="color:var(--accent);">${stp.total_humanless_stp_pct}%</div><div class="kpi-sub">Approve ${stp.auto_approve_pct}% | Reject ${stp.auto_reject_pct}%</div></div>
+      `;
+    }
+
+    function openGovModal() { document.getElementById("gov-modal").classList.add("open"); }
+    function closeGovModal() { document.getElementById("gov-modal").classList.remove("open"); }
+
+    function downloadAuditJson() {
+      if (!LAST_RESPONSE) return;
+      const blob = new Blob([JSON.stringify(LAST_RESPONSE, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${LAST_RESPONSE.application_id}_audit_decision.json`;
+      a.click();
+    }
+
+    function downloadKfsTxt() {
+      if (!LAST_RESPONSE || !LAST_RESPONSE.compliance.kfs) return;
+      const k = LAST_RESPONSE.compliance.kfs;
+      const txt = [
+        `KEY FACT STATEMENT (RBI APRIL 2024 FORMAT)`,
+        `Reference: ${k.kfs_reference_id}`,
+        `Lender: ${k.lender_name}`,
+        `Product: ${k.loan_product}`,
+        `Sanctioned Principal: ${fmtINR(k.sanctioned_amount_inr)}`,
+        `Tenure: ${k.tenure_months} months`,
+        `Interest Rate: ${k.interest_rate_pa_pct}% p.a. (${k.interest_type})`,
+        `Upfront Processing + Legal/Tech Fees: ${fmtINR(k.total_upfront_charges_inr)}`,
+        `Net Disbursed Amount: ${fmtINR(k.net_disbursed_amount_inr)}`,
+        `Monthly EMI: ${fmtINR(k.monthly_emi_inr)}`,
+        `Effective APR (IRR): ${k.effective_apr_pct}% p.a.`,
+        `Cooling-off Window: ${k.cooling_off_period_days} days`,
+        `Penal Charges: ${k.penal_charges_disclosure}`,
+        `Grievance Officer: ${k.grievance_officer_contact}`,
+      ].join("\n");
+      const blob = new Blob([txt], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${k.kfs_reference_id}.txt`;
+      a.click();
+    }
+
+    init();
+  </script>
+</body>
+</html>
