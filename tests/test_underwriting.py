@@ -110,3 +110,4 @@ def test_rbi_ltv_slabs_and_irr_apr_math():
     # APR must be strictly higher than nominal interest rate when upfront fees > 0
     apr = compute_effective_apr(principal=2500000, upfront_fees=17000, emi=22500, tenure_months=240)
     assert 9.0 < apr < 10.5
+

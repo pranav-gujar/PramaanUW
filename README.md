@@ -1,7 +1,8 @@
 # PramaanUW — Autonomous NHB-Compliant Mortgage Underwriting Engine
 
 > **Hero Housing Fintech Challenge | i-Hack, E-Summit '26 (IIT Bombay)**  
-> **Problem Statement 2:** *Digitally Automated ("Humanless") Mortgage Underwriting Engine for Home Loans & LAP*
+> **Problem Statement 2:** *Digitally Automated ("Humanless") Mortgage Underwriting Engine for Home Loans & LAP*  
+> **Repository:** https://github.com/pranav-gujar/PramaanUW | **Solution Deck:** [`docs/PramaanUW_Solution_Deck.pdf`](docs/PramaanUW_Solution_Deck.pdf)
 
 **PramaanUW** (*"Pramaan" = Proof / Evidence*) is an end-to-end, regulator-compliant, explainable automated underwriting platform engineered specifically for Indian Housing Finance Companies (HFCs) operating across **Home Loans (HL)** and **Loans Against Property (LAP)** for both **Salaried** and **Self-Employed (SENP)** borrowers in Tier-1, Tier-2, and Tier-3 India.
 
@@ -64,3 +65,4 @@ Open **http://127.0.0.1:8000** in your browser to interact with the 5 realistic 
 5. **CERSAI & RERA Frameworks:** Property encumbrance & project registration verification contracts.
 6. **Public HFC Portfolio Benchmarks:** Hero Housing Finance public disclosures / CARE & ICRA credit rating reports (~₹20.6L avg ticket size, ~55% HL / ~35% LAP mix, ~60–63% self-employed Tier-2/3 borrower focus) used solely to calibrate synthetic simulation distributions (`app/ml/train_risk_model.py`).
 7. **Note on Sandbox Integrations:** External India Stack connectors and credit/property payloads operate in a schema-faithful local sandbox mode; no live customer PII or proprietary lender data is used.
+

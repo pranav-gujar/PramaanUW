@@ -180,7 +180,7 @@ def build_html() -> str:
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid rgba(255,255,255,0.14);padding-top:12px;">
       <span>Working Prototype + FastAPI + ML Scorecard + 7 Automated Tests</span>
-      <span>Built for Hero Housing Finance Ecosystem</span>
+      <span>Repo: <a href="https://github.com/pranav-gujar/PramaanUW" style="color:#38bdf8;text-decoration:none;font-weight:700;">github.com/pranav-gujar/PramaanUW</a></span>
     </div>
   </div>
 </section>
@@ -631,8 +631,8 @@ def build_html() -> str:
           </tbody>
         </table>
         <div class="card accent-navy" style="padding:10px 12px;">
-          <h3>Prototype Readiness (GitLab Repo)</h3>
-          <p style="font-size:11.5px;">Full-stack <strong>FastAPI + Pydantic + Scikit-Learn + PyMuPDF</strong> backend with interactive UI, custom stress-test sliders, live PDF upload, printable KFS, and <strong>7/7 passing Pytest tests</strong>.</p>
+          <h3>Prototype Readiness &amp; Repository</h3>
+          <p style="font-size:11.5px;">Full-stack <strong>FastAPI + Pydantic + Scikit-Learn + PyMuPDF</strong> backend with interactive UI, stress-test controls, PDF upload, printable KFS, and <strong>7/7 passing Pytest tests</strong>.<br>Code: <a href="https://github.com/pranav-gujar/PramaanUW" style="color:#0f4c81;font-weight:700;text-decoration:none;">github.com/pranav-gujar/PramaanUW</a></p>
         </div>
       </div>
 
@@ -758,7 +758,7 @@ def build_html() -> str:
           <li><strong>HFC Portfolio Calibration:</strong> Hero Housing Finance public annual / CARE &amp; ICRA rating disclosures (~INR 20.6L avg ticket size, ~55% HL / ~35% LAP mix, ~60–63% self-employed Tier-2/3 borrower focus) were used to calibrate synthetic training &amp; demo distributions.</li>
           <li><strong>Sandbox Honesty:</strong> All India Stack &amp; bureau connectors run in deterministic local sandbox mode; no proprietary lender data or live customer PII was used.</li>
           <li><strong>Open-Source Tech Stack:</strong> Python 3.12, FastAPI, Pydantic v2, Scikit-Learn (Logistic Scorecard + Monotonic HistGBM), PyMuPDF (<code>pymupdf</code>), Matplotlib, Pytest.</li>
-          <li><strong>Submission Artifacts:</strong> Complete source code, model training pipeline, test suite, sample clean/tampered PDFs, and live UI available in the submitted GitLab repository.</li>
+          <li><strong>Submission Artifacts:</strong> Complete source code, model training pipeline, test suite, sample PDFs, and live UI available at <a href="https://github.com/pranav-gujar/PramaanUW" style="color:#0f4c81;font-weight:700;">https://github.com/pranav-gujar/PramaanUW</a>.</li>
         </ul>
       </div>
     </div>

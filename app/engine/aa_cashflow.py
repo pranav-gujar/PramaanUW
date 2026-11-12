@@ -50,3 +50,4 @@ def analyze_aa_cashflow(req: LoanApplicationRequest, aa_payload: Dict[str, Any])
         reconciled_monthly_income=round(reconciled_income, 2),
         income_gap_pct=round(gap_pct, 2),
     )
+

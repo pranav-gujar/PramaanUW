@@ -229,3 +229,4 @@ class UnderwritingDecisionResponse(BaseModel):
     risk_score: RiskScoreResult
     compliance: ComplianceResult
     audit_record: AuditRecord
+

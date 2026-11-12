@@ -57,3 +57,4 @@ def assess_property_and_collateral(
         collateral_haircut_pct=round(haircut, 2),
         valuation_method=str(collateral_payload["valuation_source"]),
     )
+
