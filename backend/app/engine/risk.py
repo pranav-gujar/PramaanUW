@@ -28,10 +28,18 @@ def _ensure_loaded() -> Dict[str, Any]:
     if "artifacts" in _CACHE:
         return _CACHE["artifacts"]
     pkl_path = ARTIFACTS_DIR / "scorecard_artifacts.pkl"
-    if not pkl_path.exists():
+    art = None
+    if pkl_path.exists():
+        try:
+            with open(pkl_path, "rb") as f:
+                art = pickle.load(f)
+        except Exception:
+            # Handle cross-OS / scikit-learn version mismatch cleanly by retraining in-place
+            art = None
+    if art is None:
         train_and_save(ARTIFACTS_DIR)
-    with open(pkl_path, "rb") as f:
-        art = pickle.load(f)
+        with open(pkl_path, "rb") as f:
+            art = pickle.load(f)
     _CACHE["artifacts"] = art
     return art
 
