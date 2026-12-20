@@ -1,0 +1,357 @@
+{
+  "model_version": "pramaan-scorecard-v2.0",
+  "dataset_summary": {
+    "total_samples": 16000,
+    "train_samples": 12000,
+    "test_samples": 4000,
+    "base_default_rate_pct": 26.17,
+    "senp_share_pct": 61.0,
+    "lap_share_pct": 34.0,
+    "data_source_disclosure": "Transparently calibrated synthetic Indian HFC dataset (16,000 profiles) reflecting HHFL FY26 public disclosures (61% SENP, 34% LAP, ~INR 20.6L ticket, non-standard collateral). No proprietary lender data or live PII used."
+  },
+  "models": [
+    {
+      "name": "Standardized Logistic Scorecard (Production)",
+      "roc_auc": 0.8682,
+      "pr_auc": 0.7255,
+      "ks_pct": 57.07,
+      "gini": 0.7363,
+      "brier": 0.1212
+    },
+    {
+      "name": "Monotonic HistGBM (Challenger)",
+      "roc_auc": 0.8615,
+      "pr_auc": 0.7126,
+      "ks_pct": 55.69,
+      "gini": 0.7231,
+      "brier": 0.1243
+    },
+    {
+      "name": "Random Forest (Baseline)",
+      "roc_auc": 0.8501,
+      "pr_auc": 0.6906,
+      "ks_pct": 54.43,
+      "gini": 0.7002,
+      "brier": 0.1348
+    }
+  ],
+  "fairness_audit": {
+    "protected_attributes_excluded": [
+      "gender",
+      "religion",
+      "caste"
+    ],
+    "female_approval_rate_pct": 51.84,
+    "male_approval_rate_pct": 49.87,
+    "disparate_impact_ratio": 0.962,
+    "passes_80pct_rule": true
+  },
+  "scorecard_params": {
+    "base_score": 740.0,
+    "base_odds": 50.0,
+    "pdo": 30.0,
+    "offset": 570.6843,
+    "factor": 43.2809
+  },
+  "feature_weights": [
+    {
+      "feature": "cibil_score",
+      "label": "Credit Bureau Score (CIBIL)",
+      "std_coef": -1.4038
+    },
+    {
+      "feature": "dpd_12m",
+      "label": "Max Days Past Due (12M)",
+      "std_coef": 0.6476
+    },
+    {
+      "feature": "effective_ltv",
+      "label": "Loan-to-Value (LTV)",
+      "std_coef": 0.4746
+    },
+    {
+      "feature": "effective_foir",
+      "label": "FOIR (Obligations / Income)",
+      "std_coef": 0.4306
+    },
+    {
+      "feature": "vintage_months",
+      "label": "Employment / Business Vintage (M)",
+      "std_coef": -0.4018
+    },
+    {
+      "feature": "enquiries_6m",
+      "label": "Recent Credit Enquiries (6M)",
+      "std_coef": 0.3992
+    },
+    {
+      "feature": "aa_bounces_12m",
+      "label": "Bank NACH / EMI Bounces (12M)",
+      "std_coef": 0.3702
+    },
+    {
+      "feature": "abb_emi_cover",
+      "label": "Avg Bank Balance / Proposed EMI",
+      "std_coef": -0.242
+    },
+    {
+      "feature": "collateral_risk_num",
+      "label": "Collateral Title Risk Tier",
+      "std_coef": 0.2081
+    },
+    {
+      "feature": "inflow_cv",
+      "label": "AA Monthly Inflow Volatility (CV)",
+      "std_coef": 0.2049
+    },
+    {
+      "feature": "cash_deposit_pct",
+      "label": "Cash Deposit Share (%)",
+      "std_coef": 0.1783
+    },
+    {
+      "feature": "is_lap",
+      "label": "Product Risk (LAP vs HL)",
+      "std_coef": 0.1674
+    },
+    {
+      "feature": "avm_gap_pct",
+      "label": "Declared vs AVM Valuation Gap (%)",
+      "std_coef": 0.1495
+    },
+    {
+      "feature": "is_senp",
+      "label": "Borrower Segment (SENP vs Salaried)",
+      "std_coef": 0.1353
+    },
+    {
+      "feature": "city_tier_num",
+      "label": "Geography Micro-Market Tier",
+      "std_coef": 0.1272
+    }
+  ],
+  "roc_curve": [
+    {
+      "fpr": 0.0,
+      "scorecard_tpr": 0.0,
+      "challenger_tpr": 0.0,
+      "random": 0.0
+    },
+    {
+      "fpr": 0.006,
+      "scorecard_tpr": 0.176,
+      "challenger_tpr": 0.167,
+      "random": 0.006
+    },
+    {
+      "fpr": 0.014,
+      "scorecard_tpr": 0.273,
+      "challenger_tpr": 0.26,
+      "random": 0.014
+    },
+    {
+      "fpr": 0.023,
+      "scorecard_tpr": 0.318,
+      "challenger_tpr": 0.31,
+      "random": 0.023
+    },
+    {
+      "fpr": 0.031,
+      "scorecard_tpr": 0.392,
+      "challenger_tpr": 0.372,
+      "random": 0.031
+    },
+    {
+      "fpr": 0.04,
+      "scorecard_tpr": 0.464,
+      "challenger_tpr": 0.428,
+      "random": 0.04
+    },
+    {
+      "fpr": 0.053,
+      "scorecard_tpr": 0.488,
+      "challenger_tpr": 0.465,
+      "random": 0.053
+    },
+    {
+      "fpr": 0.061,
+      "scorecard_tpr": 0.521,
+      "challenger_tpr": 0.506,
+      "random": 0.061
+    },
+    {
+      "fpr": 0.072,
+      "scorecard_tpr": 0.553,
+      "challenger_tpr": 0.539,
+      "random": 0.072
+    },
+    {
+      "fpr": 0.083,
+      "scorecard_tpr": 0.585,
+      "challenger_tpr": 0.567,
+      "random": 0.083
+    },
+    {
+      "fpr": 0.097,
+      "scorecard_tpr": 0.61,
+      "challenger_tpr": 0.596,
+      "random": 0.097
+    },
+    {
+      "fpr": 0.11,
+      "scorecard_tpr": 0.636,
+      "challenger_tpr": 0.622,
+      "random": 0.11
+    },
+    {
+      "fpr": 0.122,
+      "scorecard_tpr": 0.66,
+      "challenger_tpr": 0.652,
+      "random": 0.122
+    },
+    {
+      "fpr": 0.141,
+      "scorecard_tpr": 0.685,
+      "challenger_tpr": 0.678,
+      "random": 0.141
+    },
+    {
+      "fpr": 0.156,
+      "scorecard_tpr": 0.707,
+      "challenger_tpr": 0.707,
+      "random": 0.156
+    },
+    {
+      "fpr": 0.172,
+      "scorecard_tpr": 0.729,
+      "challenger_tpr": 0.732,
+      "random": 0.172
+    },
+    {
+      "fpr": 0.187,
+      "scorecard_tpr": 0.751,
+      "challenger_tpr": 0.753,
+      "random": 0.187
+    },
+    {
+      "fpr": 0.214,
+      "scorecard_tpr": 0.776,
+      "challenger_tpr": 0.774,
+      "random": 0.214
+    },
+    {
+      "fpr": 0.233,
+      "scorecard_tpr": 0.798,
+      "challenger_tpr": 0.795,
+      "random": 0.233
+    },
+    {
+      "fpr": 0.259,
+      "scorecard_tpr": 0.818,
+      "challenger_tpr": 0.816,
+      "random": 0.259
+    },
+    {
+      "fpr": 0.274,
+      "scorecard_tpr": 0.84,
+      "challenger_tpr": 0.836,
+      "random": 0.274
+    },
+    {
+      "fpr": 0.299,
+      "scorecard_tpr": 0.859,
+      "challenger_tpr": 0.856,
+      "random": 0.299
+    },
+    {
+      "fpr": 0.332,
+      "scorecard_tpr": 0.879,
+      "challenger_tpr": 0.875,
+      "random": 0.332
+    },
+    {
+      "fpr": 0.364,
+      "scorecard_tpr": 0.896,
+      "challenger_tpr": 0.892,
+      "random": 0.364
+    },
+    {
+      "fpr": 0.42,
+      "scorecard_tpr": 0.914,
+      "challenger_tpr": 0.91,
+      "random": 0.42
+    },
+    {
+      "fpr": 0.48,
+      "scorecard_tpr": 0.932,
+      "challenger_tpr": 0.929,
+      "random": 0.48
+    },
+    {
+      "fpr": 0.522,
+      "scorecard_tpr": 0.951,
+      "challenger_tpr": 0.946,
+      "random": 0.522
+    },
+    {
+      "fpr": 0.623,
+      "scorecard_tpr": 0.968,
+      "challenger_tpr": 0.965,
+      "random": 0.623
+    },
+    {
+      "fpr": 0.712,
+      "scorecard_tpr": 0.985,
+      "challenger_tpr": 0.984,
+      "random": 0.712
+    },
+    {
+      "fpr": 1.0,
+      "scorecard_tpr": 1.0,
+      "challenger_tpr": 1.0,
+      "random": 1.0
+    }
+  ],
+  "calibration_curve": [
+    {
+      "predicted_pd_pct": 1.0,
+      "observed_default_pct": 1.2,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 3.24,
+      "observed_default_pct": 3.2,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 6.79,
+      "observed_default_pct": 7.2,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 12.1,
+      "observed_default_pct": 10.6,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 20.31,
+      "observed_default_pct": 21.8,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 32.76,
+      "observed_default_pct": 31.4,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 52.15,
+      "observed_default_pct": 52.4,
+      "count": 500
+    },
+    {
+      "predicted_pd_pct": 81.27,
+      "observed_default_pct": 81.6,
+      "count": 500
+    }
+  ]
+}

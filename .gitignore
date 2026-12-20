@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Runtime SQLite, uploads, and generated PDFs (auto-created & seeded on startup)
+backend/runtime_data/
+*.db
+*.db-wal
+*.db-shm
+
+# Node / Frontend build sources (dist/ is committed intentionally so single-process deploys work without Node!)
+frontend/node_modules/
+frontend/.vite/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
