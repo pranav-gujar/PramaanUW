@@ -4,6 +4,7 @@
   <p><strong>Autonomous, Regulator-Compliant Mortgage Underwriting &amp; Governance Portal</strong></p>
   <p>Built for the <strong>Hero Housing Fintech Challenge — i-Hack, E-Summit '26 (IIT Bombay)</strong> · Problem Statement 2</p>
   <p><strong>Team:</strong> PGT Technologies &nbsp;|&nbsp; <strong>Developer:</strong> Pranav Gujar (Solo Developer)</p>
+  <p><strong>Live Deployed Portal:</strong> <a href="https://pramaanuw.onrender.com/">https://pramaanuw.onrender.com/</a> &nbsp;|&nbsp; <strong>API Docs:</strong> <a href="https://pramaanuw.onrender.com/docs">/docs</a></p>
 </div>
 
 ---
