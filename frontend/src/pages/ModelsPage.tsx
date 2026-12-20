@@ -15,7 +15,7 @@ import {
 import { API } from "../api/client";
 import { ModeBadge } from "../components/Badges";
 
-export const ModelsPage: React.FC = () => {
+export const ModelsPage: React.FC<{ onReset?: () => void }> = ({ onReset }) => {
   const [metrics, setMetrics] = useState<any>(null);
   const [toggles, setToggles] = useState<any>(null);
   const [resetting, setResetting] = useState(false);
@@ -198,6 +198,7 @@ export const ModelsPage: React.FC = () => {
                 try {
                   const r = await API.resetDemoData();
                   setResetMsg(`Reset complete — ${r.seeded_applications} sample records restored.`);
+                  if (onReset) onReset();
                 } finally {
                   setResetting(false);
                 }

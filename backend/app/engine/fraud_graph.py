@@ -33,7 +33,7 @@ def build_fraud_graph(db: Session, app: Application) -> Dict[str, Any]:
 
     dev_id = f"DEV:{app.device_fingerprint}" if app.device_fingerprint else ""
     if dev_id:
-        add_node(dev_id, app.device_fingerprint[:14], "device", False)
+        add_node(dev_id, app.device_fingerprint[:20], "device", False)
         edges.append({"from": center_id, "to": dev_id, "label": "Device", "risk": False})
 
     others = db.query(Application).filter(Application.id != app.id).all()

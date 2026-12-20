@@ -55,7 +55,7 @@ def get_demo_presets() -> List[DemoPreset]:
             title="SENP LAP — Jaipur (Society Patta)",
             badge="HYBRID / VIDEO PD",
             badge_tone="amber",
-            subtitle="INR 21.0L · 61% HHFL core segment · AA/GST cashflow + Patta haircut",
+            subtitle="INR 17.5L · 61% HHFL core segment · AA/GST cashflow + Patta haircut",
             sample_doc_filename="clean_senp_sbi_jaipur.pdf",
             payload=ApplicationInput(
                 applicant_name="Rameshwar Saini",

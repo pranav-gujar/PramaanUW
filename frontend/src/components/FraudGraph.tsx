@@ -101,12 +101,12 @@ export const FraudGraph: React.FC<{
             const lines = n.label.split("\n");
             return (
               <g key={n.id}>
-                <rect x={p.x - 66} y={p.y - 22} width={132} height={44} rx={7} fill={fill} stroke={stroke} strokeWidth={1.6} />
+                <rect x={p.x - 76} y={p.y - 22} width={152} height={44} rx={7} fill={fill} stroke={stroke} strokeWidth={1.6} />
                 <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize="8" fontWeight="600" fill="#64748b">
                   {n.type === "current_app" ? "APPLICANT" : n.type === "linked_app" ? "COLLISION MATCH" : n.type.toUpperCase()}
                 </text>
-                <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="10" fontWeight="600" fill="#0f172a">
-                  {lines[0].slice(0, 18)}
+                <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#0f172a">
+                  {lines[0].slice(0, 24)}
                 </text>
                 {lines[1] && (
                   <text x={p.x} y={p.y + 16} textAnchor="middle" fontSize="8.5" fill="#64748b">

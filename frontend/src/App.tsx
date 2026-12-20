@@ -128,7 +128,7 @@ export default function App() {
       )}
       {route === "policy" && isStaff && <PolicyStudioPage user={user} onPublished={refreshMeta} onOpenApp={openApp} />}
       {route === "audit" && isAdmin && <AuditPage onOpenApp={openApp} />}
-      {route === "models" && isAdmin && <ModelsPage />}
+      {route === "models" && isAdmin && <ModelsPage onReset={refreshMeta} />}
     </Layout>
   );
 }

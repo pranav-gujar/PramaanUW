@@ -107,7 +107,14 @@ export const ApplyPage: React.FC<{ user?: AuthUser; onCompleted: (appRef: string
   const applyPreset = async (p: any) => {
     setError("");
     setActivePreset(p.id);
-    setForm({ ...DEFAULT_FORM, ...p.payload, uploaded_document_id: null });
+    setForm((prev: any) => ({
+      ...DEFAULT_FORM,
+      ...p.payload,
+      pincode: p.payload.pincode || prev.pincode || "",
+      state: p.payload.state || prev.state || "",
+      bank_ifsc: p.payload.bank_ifsc || prev.bank_ifsc || "",
+      uploaded_document_id: null,
+    }));
     setDocInfo(null);
     if (p.sample_doc_filename) {
       setUploading(true);

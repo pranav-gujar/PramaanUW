@@ -761,7 +761,10 @@ export const ApplicationDetailPage: React.FC<{
                   <BarChart data={repayment.yearly_schedule}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                     <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#64748b" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: "#64748b" }}
+                      tickFormatter={(v) => (v === 0 ? "₹0" : `₹${(v / 100000).toFixed(1)}L`)}
+                    />
                     <Tooltip formatter={(val: any) => inr(Number(val))} contentStyle={{ borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="principal" stackId="a" fill="#1e3a5f" name="Principal" />
